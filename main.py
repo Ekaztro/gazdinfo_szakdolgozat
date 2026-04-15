@@ -1,53 +1,82 @@
-import requests
-from bs4 import BeautifulSoup
-import pandas as pd
-import time
+import requests          # HTTP kérések küldésére (API hívás)
+import pandas as pd      # adatok táblázatos kezelésére (CSV mentés)
+import time              # késleltetéshez (rate limiting)
 
 # User-Agent header (mintha egy böngésző lenne)
 HEADERS = {
-    "User-Agent": "Mozilla/5.0"
+    "User-Agent": "Mozilla/5.0",
+    "Content-Type": "application/json"
 }
 
-# Az oldal URL-je
-URL = "https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&page=1&view=grid"
 
 
-def fetch_page(url):
+
+def fetch_products(page=1):
     """
-    Letölti az oldal HTML tartalmát
+        Lekéri a termékeket a TCGPlayer belső API-jából.
+        Paraméter:
+            page (int): melyik "oldalt" kérjük le
+        Visszatér:
+            dict: JSON válasz (Python dict formában)
     """
-    response = requests.get(url, headers=HEADERS, timeout=10)
+    url = "https://mp-search-api.tcgplayer.com/v1/search/request"
 
-    # Ha hiba van (pl. 404, 500), exception-t dob
+    # Payload = amit elküldünk az API-nak
+    payload = {
+        "algorithm": "sales_dismax",
+        "from": (page - 1) * 24,
+        "size": 24,
+        "filters": {
+            "term": {
+                "productLineName": ["one-piece-card-game"],
+                "productTypeName": ["Cards"]
+            }
+        }
+    }
+
+    # POST request küldése az API-nak
+    response = requests.post(url, headers=HEADERS, json=payload)
+
+    # Hibakezelés (pl. 404, 500 esetén exception)
     response.raise_for_status()
 
-    return response.text
+    # JSON válasz visszaadása Python dict-ként
+    return response.json()
 
 
-def parse_products(html):
-    from bs4 import BeautifulSoup
-
-    soup = BeautifulSoup(html, "lxml")
+def parse_products(data):
+    """
+        Az API válaszból kiszedi a szükséges adatokat.
+        Paraméter:
+            data (dict): API JSON válasz
+        Visszatér:
+            list: termékek listája (dict-ekkel)
+    """
     products = []
 
-    for product in soup.select(".product-card"):
+    # külső results
+    outer_results = data.get("results", [])
 
-        # Név
-        name_tag = product.select_one(".product-card__title")
-        name = name_tag.text.strip() if name_tag else "N/A"
+    if not outer_results:
+        return products
 
-        # Market price
-        price_tag = product.select_one(".product-card__market-price--value")
-        price = price_tag.text.strip() if price_tag else "N/A"
+    # belső results (ITT vannak a termékek!)
+    inner_results = outer_results[0].get("results", [])
 
-        # Alternatív ár (ha nincs market price)
-        listing_price_tag = product.select_one(".inventory__price-with-shipping")
-        listing_price = listing_price_tag.text.strip() if listing_price_tag else "N/A"
+    for item in inner_results:
+
+        name = item.get("productName")
+        market_price = item.get("marketPrice")
+
+        # ár kezelés
+        if isinstance(market_price, (int, float)):
+            market_price = float(market_price)
+        else:
+            market_price = None
 
         products.append({
             "name": name,
-            "market_price": price,
-            "listing_price": listing_price
+            "market_price": market_price
         })
 
     return products
@@ -55,7 +84,9 @@ def parse_products(html):
 
 def save_to_csv(products):
     """
-    Adatok mentése CSV-be
+        A termékek mentése CSV fájlba.
+        Paraméter:
+            products (list): termékek listája
     """
     df = pd.DataFrame(products)
 
@@ -67,24 +98,29 @@ def save_to_csv(products):
 
 def main():
     """
-    Fő program
+        Fő program:
+            - több oldal lekérése
+            - adatok feldolgozása
+            - CSV mentés
     """
 
-    print("Oldal letöltése...")
-    html = fetch_page(URL)
+    all_products = []
 
-    print("Adatok feldolgozása...")
-    products = parse_products(html)
+    # Hány oldalt szeretnél lekérni
+    for page in range(1, 4):  # első 3 oldal
 
-    # Kiírás konzolra
-    for p in products:
-        print(p)
+        print(f"Oldal: {page}")
 
-    # Mentés
-    save_to_csv(products)
+        data = fetch_products(page)
+        products = parse_products(data)
 
-    # Crawl delay (robots.txt miatt pl.)
-    time.sleep(10)
+        print(f"{len(products)} termék ezen az oldalon")
+
+        all_products.extend(products)
+
+        time.sleep(1)  # API-nál nem kell 10 sec
+
+    save_to_csv(all_products)
 
 
 if __name__ == "__main__":
