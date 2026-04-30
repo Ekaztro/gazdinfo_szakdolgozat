@@ -11,7 +11,7 @@ HEADERS = {
 
 
 
-def fetch_products(page=1):
+def fetch_products(page=1,retries=3):
     """
         Lekéri a termékeket a TCGPlayer belső API-jából.
         Paraméter:
@@ -34,14 +34,22 @@ def fetch_products(page=1):
         }
     }
 
-    # POST request küldése az API-nak
-    response = requests.post(url, headers=HEADERS, json=payload)
 
-    # Hibakezelés (pl. 404, 500 esetén exception)
-    response.raise_for_status()
+    for attempt in range(retries):
+        try:
+            # POST request küldése az API-nak
+            response = requests.post(url, headers=HEADERS, json=payload, timeout=10)
+            # Hibakezelés (pl. 404, 500 esetén exception)
+            response.raise_for_status()
+            # JSON válasz visszaadása Python dict-ként
+            return response.json()
 
-    # JSON válasz visszaadása Python dict-ként
-    return response.json()
+        except requests.exceptions.RequestException as e:
+            print(f"Hiba (oldal {page}, próbálkozás {attempt + 1}): {e}")
+            time.sleep(2 * (attempt + 1))  # exponenciális várakozás
+
+    print(f"Oldal {page} kihagyva túl sok hiba miatt.")
+    return None
 
 
 def parse_products(data):
@@ -65,19 +73,52 @@ def parse_products(data):
 
     for item in inner_results:
 
-        name = item.get("productName")
-        market_price = item.get("marketPrice")
+        attrs = item.get("customAttributes", {})
 
-        # ár kezelés
+        # helper: lista → első elem
+        def get_first(lst):
+            return lst[0] if isinstance(lst, list) and lst else None
+
+        # helper: string → int
+        def to_int(val):
+            try:
+                return int(val)
+            except:
+                return None
+
+        # ár
+        market_price = item.get("marketPrice")
         if isinstance(market_price, (int, float)):
             market_price = float(market_price)
         else:
             market_price = None
 
-        products.append({
-            "name": name,
-            "market_price": market_price
-        })
+        subtypes = attrs.get("subtypes")
+        if isinstance(subtypes, list):
+            subtypes_str = ", ".join(subtypes)
+        else:
+            subtypes_str = None
+
+        product = {
+            "name": item.get("productName"),
+            "market_price": market_price,
+
+            # customAttributes
+            "type": get_first(attrs.get("cardType")),
+            "color": get_first(attrs.get("color")),
+            "cost": to_int(attrs.get("cost")),
+            "power": to_int(attrs.get("power")),
+            "life": to_int(attrs.get("life")),
+
+            "ability": attrs.get("description"),
+            "subtypes": subtypes_str,
+
+            # root mezők
+            "rarity": item.get("rarityName"),
+            "set_name": item.get("setName")
+        }
+
+        products.append(product)
 
     return products
 
@@ -105,20 +146,37 @@ def main():
     """
 
     all_products = []
+    page = 1
+    page_size = 24  # ennyit kérünk le egyszerre
 
-    # Hány oldalt szeretnél lekérni
-    for page in range(1, 4):  # első 3 oldal
-
+    while True:
         print(f"Oldal: {page}")
 
         data = fetch_products(page)
+        if data is None:
+            print("API hiba, próbálkozunk következő oldallal...")
+            page += 1
+            continue
+
         products = parse_products(data)
+
+        # Ha nincs több termék → leállunk
+        if not products:
+            print("Nincs több termék, leállás.")
+            break
 
         print(f"{len(products)} termék ezen az oldalon")
 
         all_products.extend(products)
 
-        time.sleep(1)  # API-nál nem kell 10 sec
+        # Ha kevesebb jött vissza, mint a page_size → utolsó oldal
+        if len(products) < page_size:
+            print("Utolsó oldal elérve.")
+            break
+
+        page += 1
+
+        time.sleep(2)  # ne spameld az API-t
 
     save_to_csv(all_products)
 
