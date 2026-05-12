@@ -10,7 +10,7 @@
             </Attribute>
           </value>
         </entry>
-        <entry key="\data\products.csv">
+        <entry key="\data\encoded_products.csv">
           <value>
             <Attribute>
               <option name="separator" value="," />

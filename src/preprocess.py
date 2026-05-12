@@ -2,14 +2,23 @@ import pandas as pd
 from bs4 import BeautifulSoup
 from pathlib import Path
 
+# -------------------------
 # Projekt root mappa
+# -------------------------
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# -------------------------
 # Fájlok
+# -------------------------
+
 input_path = BASE_DIR / "data" / "products_4_30.csv"
 output_path = BASE_DIR / "data" / "cleaned_products.csv"
 
+# -------------------------
 # CSV betöltés
+# -------------------------
+
 df = pd.read_csv(input_path)
 
 # -------------------------
@@ -67,6 +76,12 @@ df["name"] = df["name"].str.strip()
 # -------------------------
 
 df = df.drop_duplicates()
+
+# -------------------------
+# 1000-nél többet érő lapok kidobása
+# -------------------------
+
+df = df[df["market_price"] <= 200]
 
 # -------------------------
 # Új CSV mentése
