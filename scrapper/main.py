@@ -1,6 +1,7 @@
 import requests          # HTTP kérések küldésére (API hívás)
 import pandas as pd      # adatok táblázatos kezelésére (CSV mentés)
 import time              # késleltetéshez (rate limiting)
+from pathlib import Path
 
 # User-Agent header (mintha egy böngésző lenne)
 HEADERS = {
@@ -8,7 +9,7 @@ HEADERS = {
     "Content-Type": "application/json"
 }
 
-
+BASE_DIR = Path(__file__).resolve().parent.parent  # scrapper -> project root
 
 
 def fetch_products(page=1,retries=3):
@@ -131,10 +132,12 @@ def save_to_csv(products):
     """
     df = pd.DataFrame(products)
 
-    # data mappába mentjük
-    df.to_csv("data/products.csv", index=False)
+    output_path = BASE_DIR / "data" / "raw" / "products.csv"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    print(f"{len(products)} termék elmentve CSV-be")
+    df.to_csv(output_path, index=False)
+
+    print(f"{len(products)} termék elmentve: {output_path}")
 
 
 def main():

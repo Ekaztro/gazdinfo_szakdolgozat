@@ -9,9 +9,9 @@ from sklearn.metrics import mean_absolute_error
 # Path setup
 # -------------------------
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-input_path = BASE_DIR / "data" / "encoded_products.csv"
+input_path = BASE_DIR / "data" / "encoded" / "encoded_products.csv"
 
 # -------------------------
 # CSV betöltés

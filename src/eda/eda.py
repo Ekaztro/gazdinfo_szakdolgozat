@@ -5,9 +5,9 @@ from pathlib import Path
 # Path setup
 # -------------------------
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 
-input_path = BASE_DIR / "data" / "cleaned_products.csv"
+input_path = BASE_DIR / "data" / "processed" / "cleaned_products.csv"
 
 # -------------------------
 # CSV betöltés
