@@ -1,6 +1,7 @@
 import pandas as pd
 from pathlib import Path
 import numpy as np
+from matplotlib import pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
@@ -12,6 +13,9 @@ from sklearn.metrics import mean_absolute_error
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 input_path = BASE_DIR / "data" / "encoded" / "encoded_products.csv"
+
+output_dir = BASE_DIR / "outputs" / "plots"
+output_dir.mkdir(parents=True, exist_ok=True)
 
 # -------------------------
 # CSV betöltés
@@ -118,3 +122,56 @@ worst_predictions = results.sort_values(
 
 print("\nLegrosszabb predikciók:")
 print(worst_predictions.head(20))
+
+# -------------------------------------
+# Error analizis árkategoriák szerint
+# -------------------------------------
+
+results["price_range"] = pd.cut(
+    results["actual"],
+    bins=[0, 1, 5, 10, 20, 50, 100, 200],
+)
+
+range_errors = results.groupby(
+    "price_range"
+)["error"].mean()
+
+plt.figure(figsize=(10, 6))
+
+range_errors.plot(kind="bar")
+
+plt.ylabel("Average prediction error")
+plt.xlabel("Price range")
+plt.title("Prediction error by price range")
+
+plt.savefig(
+    output_dir / "error_by_price_range.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.close()
+
+# -------------------------------------
+# actual vs preticted scatter plot
+# -------------------------------------
+
+plt.figure(figsize=(8,8))
+
+plt.scatter(
+    results["actual"],
+    results["predicted"],
+    alpha=0.5
+)
+
+plt.xlabel("Actual price")
+plt.ylabel("Predicted price")
+plt.title("Actual vs Predicted")
+
+plt.savefig(
+    output_dir / "actual_vs_predicted.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.close()
