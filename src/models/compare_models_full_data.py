@@ -7,11 +7,16 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import (
     RandomForestRegressor,
     ExtraTreesRegressor,
-    GradientBoostingRegressor
+    GradientBoostingRegressor,
+    HistGradientBoostingRegressor,
+    AdaBoostRegressor
 )
 from sklearn.metrics import mean_absolute_error
 import matplotlib
 matplotlib.use("Agg")
+from xgboost import XGBRegressor
+from lightgbm import LGBMRegressor
+
 
 # -------------------------
 # Path setup
@@ -71,6 +76,31 @@ models = {
     ),
 
     "Gradient Boosting": GradientBoostingRegressor(
+        random_state=42
+    ),
+
+    "XGBoost": XGBRegressor(
+        n_estimators=300,
+        learning_rate=0.05,
+        max_depth=6,
+        random_state=42
+    ),
+
+    "LightGBM": LGBMRegressor(
+        n_estimators=300,
+        learning_rate=0.05,
+        random_state=42
+    ),
+
+    "Hist Gradient Boosting": HistGradientBoostingRegressor(
+        max_iter=300,
+        learning_rate=0.05,
+        random_state=42
+    ),
+
+    "AdaBoost": AdaBoostRegressor(
+        n_estimators=200,
+        learning_rate=0.05,
         random_state=42
     )
 }
@@ -171,12 +201,12 @@ for model_name, model in models.items():
 
     results["price_range"] = pd.cut(
         results["actual"],
-        bins=[0, 1, 5, 10, 20, 50, 100, 200]
+        bins=[0, 1, 2, 5, 10, 20, 50, 100, 200]
     )
 
     range_errors = results.groupby("price_range")["error"].mean()
 
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=(12, 8))
     range_errors.plot(kind="bar")
 
     plt.ylabel("Average prediction error")
@@ -194,7 +224,7 @@ for model_name, model in models.items():
     # Actual vs Predicted
     # -------------------------
 
-    plt.figure(figsize=(8, 8))
+    plt.figure(figsize=(10, 10))
 
     plt.scatter(
         results["actual"],

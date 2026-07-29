@@ -31,15 +31,45 @@ target = "market_price"
 
 df["subtypes"] = df["subtypes"].fillna("Unknown")
 
-df["subtypes"] = df["subtypes"].apply(
-    lambda x: [s.strip() for s in str(x).split(",") if s.strip() != ""]
-)
+def clean_subtypes(text):
+    if pd.isna(text):
+        return []
+
+    values = []
+
+    for s in str(text).split(","):
+        s = s.strip()
+
+        if not s:
+            continue
+
+        # normalizálás
+        if s.upper() == "FILM":
+            s = "Film"
+
+        elif s.upper() == "SMILE":
+            s = "Smile"
+
+        elif s.upper() == "GERMA 66":
+            s = "GERMA 66"
+
+        elif s.upper().startswith("CP"):
+            s = s.upper()
+
+        values.append(s)
+
+    return values
+
+df["subtypes"] = df["subtypes"].apply(clean_subtypes)
 
 mlb = MultiLabelBinarizer()
 
 subtype_encoded = pd.DataFrame(
     mlb.fit_transform(df["subtypes"]),
-    columns=mlb.classes_,
+    columns=[
+        f"subtype_{x}"
+        for x in mlb.classes_
+    ],
     index=df.index
 )
 
@@ -53,18 +83,25 @@ df["ability"] = df["ability"].fillna("").astype(str)
 
 tfidf = TfidfVectorizer(
     max_features=200,   # kontroll alatt tartja a feature számot
-    stop_words="english"
+    stop_words="english",
+    token_pattern=r"(?u)\b[a-zA-Z]{3,}\b"
 )
 
 ability_matrix = tfidf.fit_transform(df["ability"])
 
 ability_df = pd.DataFrame(
     ability_matrix.toarray(),
-    columns=tfidf.get_feature_names_out(),
+    columns=[
+        f"ability_{x}"
+        for x in tfidf.get_feature_names_out()
+    ],
     index=df.index
 )
 
 df = pd.concat([df, ability_df], axis=1)
+
+print(df.columns[df.columns.duplicated()])
+print(df["type"].head())
 
 # -------------------------
 # Eldobjuk a nem használt oszlopokat
@@ -102,7 +139,12 @@ df_encoded = pd.get_dummies(
 # Boolean -> int
 # -------------------------
 
-df_encoded = df_encoded.astype(int, errors="ignore")
+bool_cols = df_encoded.select_dtypes(
+    include="bool"
+).columns
+
+df_encoded[bool_cols] = df_encoded[bool_cols].astype(int)
+
 
 # -------------------------
 # Mentés

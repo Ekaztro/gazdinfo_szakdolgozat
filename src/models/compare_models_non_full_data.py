@@ -7,11 +7,15 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import (
     RandomForestRegressor,
     ExtraTreesRegressor,
-    GradientBoostingRegressor
+    GradientBoostingRegressor,
+    HistGradientBoostingRegressor,
+    AdaBoostRegressor
 )
 from sklearn.metrics import mean_absolute_error
 import matplotlib
 matplotlib.use("Agg")
+from xgboost import XGBRegressor
+from lightgbm import LGBMRegressor
 
 # -------------------------
 # Path setup
@@ -31,6 +35,13 @@ output_dir.mkdir(parents=True, exist_ok=True)
 df = pd.read_csv(input_path)
 
 df_non_full = df[df["market_price"] <= 5].copy()
+
+print(df_non_full.dtypes.value_counts())
+
+print(df_non_full.isnull().sum().sum())
+
+print(df_non_full["market_price"].describe())
+
 
 # -------------------------
 # Feature / target split
@@ -73,6 +84,34 @@ models = {
     ),
 
     "Gradient Boosting": GradientBoostingRegressor(
+        n_estimators=500,
+        learning_rate=0.03,
+        max_depth=4,
+        random_state=42
+    ),
+
+    "XGBoost": XGBRegressor(
+        n_estimators=300,
+        learning_rate=0.05,
+        max_depth=6,
+        random_state=42
+    ),
+
+    "LightGBM": LGBMRegressor(
+        n_estimators=300,
+        learning_rate=0.05,
+        random_state=42
+    ),
+
+    "Hist Gradient Boosting": HistGradientBoostingRegressor(
+        max_iter=300,
+        learning_rate=0.05,
+        random_state=42
+    ),
+
+    "AdaBoost": AdaBoostRegressor(
+        n_estimators=200,
+        learning_rate=0.05,
         random_state=42
     )
 }
@@ -177,7 +216,7 @@ for model_name, model in models.items():
 
     range_errors = results.groupby("price_range")["error"].mean()
 
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=(12, 8))
     range_errors.plot(kind="bar")
 
     plt.ylabel("Average prediction error")
@@ -195,13 +234,19 @@ for model_name, model in models.items():
     # Actual vs Predicted
     # -------------------------
 
-    plt.figure(figsize=(8, 8))
+    plt.figure(figsize=(10, 10))
 
     plt.scatter(
         results["actual"],
         results["predicted"],
         alpha=0.5
     )
+
+    plt.xlim(0, 5)
+    plt.ylim(0, 5)
+
+    plt.xticks(np.arange(0, 5.5, 0.5))
+    plt.yticks(np.arange(0, 5.5, 0.5))
 
     plt.xlabel("Actual price")
     plt.ylabel("Predicted price")

@@ -35,6 +35,52 @@ def clean_html(text):
 df["ability"] = df["ability"].apply(clean_html)
 
 # -------------------------
+# Ability metaadat tisztítás
+# -------------------------
+
+def clean_ability(text):
+    if pd.isna(text):
+        return ""
+
+    text = str(text)
+
+    remove_patterns = [
+        r"Disclaimer:.*",
+        r"Copyright:.*",
+        r"This card was reprinted.*",
+        r"Note:.*",
+        r"Officially.*",
+        r"This card has been*",
+        r"This card is officially.*"
+    ]
+
+    for pattern in remove_patterns:
+        text = re.sub(
+            pattern,
+            "",
+            text,
+            flags=re.IGNORECASE
+        )
+
+    text = re.sub(
+        r"\((?!\d+\))[^)]*\)",
+        "",
+        text
+    )
+
+    # felesleges szóközök törlése
+    text = re.sub(
+        r"\s+",
+        " ",
+        text
+    )
+
+    return text.strip()
+
+
+df["ability"] = df["ability"].apply(clean_ability)
+
+# -------------------------
 # Numerikus oszlopok
 # -------------------------
 
@@ -151,7 +197,8 @@ bad_keywords = [
     "Day Dallas",
     "(Textured Foil)",
     "Sealed Battle 2023 Vol. 1",
-    "Demo Deck 2023"
+    "Demo Deck 2023",
+    "(Illustration Box"
 
 ]
 
@@ -166,11 +213,63 @@ df = df[
 ]
 
 # -------------------------
-# Duplikációk törlése
+# Keresési név készítése duplikációhoz
 # -------------------------
 
-df = df.drop_duplicates()
+def create_card_key(name):
 
+    name = str(name)
+
+    # zárójeles részek törlése
+    name = re.sub(
+        r"\s*\([^)]*\)",
+        "",
+        name
+    )
+
+    # kötőjeles kiadásazonosítók törlése
+    name = re.sub(
+        r"\s*-\s*[A-Z0-9]+[-0-9]*",
+        "",
+        name
+    )
+
+    return name.strip()
+
+
+df["card_key"] = df["name"].apply(create_card_key)
+
+# -------------------------
+# Azonos kártyák közül legolcsóbb megtartása
+# -------------------------
+
+card_identity = [
+    "card_key",
+    "type",
+    "color",
+    "cost",
+    "power",
+    "life",
+    "ability",
+    "rarity"
+]
+
+before = len(df)
+
+df = (
+    df
+    .sort_values("market_price")
+    .drop_duplicates(
+        subset=card_identity,
+        keep="first"
+    )
+)
+
+after = len(df)
+
+print(
+    f"Duplikált kártyák eltávolítva: {before-after}"
+)
 # -------------------------
 # Új CSV mentése
 # -------------------------
