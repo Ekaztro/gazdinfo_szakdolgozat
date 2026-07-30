@@ -2,6 +2,8 @@ import pandas as pd
 from pathlib import Path
 from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.feature_extraction.text import TfidfVectorizer
+import re
+import ast
 
 # -------------------------
 # Path setup
@@ -76,32 +78,98 @@ subtype_encoded = pd.DataFrame(
 df = pd.concat([df, subtype_encoded], axis=1)
 
 # -------------------------
-# Ability encoding (TF-IDF)
+# Ability keywords parsing
 # -------------------------
 
-df["ability"] = df["ability"].fillna("").astype(str)
+def parse_keywords(value):
 
-tfidf = TfidfVectorizer(
-    max_features=200,   # kontroll alatt tartja a feature számot
-    stop_words="english",
-    token_pattern=r"(?u)\b[a-zA-Z]{3,}\b"
+    if pd.isna(value):
+        return []
+
+    if isinstance(value, list):
+        return value
+
+    try:
+        return ast.literal_eval(value)
+
+    except:
+        return []
+
+
+df["ability_keywords"] = (
+    df["ability_keywords"]
+    .apply(parse_keywords)
 )
 
-ability_matrix = tfidf.fit_transform(df["ability"])
+# -------------------------
+# Remove duplicate ability keywords
+# -------------------------
 
-ability_df = pd.DataFrame(
-    ability_matrix.toarray(),
+def remove_duplicates(values):
+
+    if not isinstance(values, list):
+        return []
+
+    return list(dict.fromkeys(values))
+
+
+df["ability_keywords"] = df["ability_keywords"].apply(
+    remove_duplicates
+)
+
+# -------------------------
+# Ability keyword extraction
+# -------------------------
+
+mlb_keywords = MultiLabelBinarizer()
+
+keyword_encoded = pd.DataFrame(
+    mlb_keywords.fit_transform(
+        df["ability_keywords"]
+    ),
     columns=[
-        f"ability_{x}"
-        for x in tfidf.get_feature_names_out()
+        f"keyword_{x.replace(':','_')}"
+        for x in mlb_keywords.classes_
     ],
     index=df.index
 )
 
-df = pd.concat([df, ability_df], axis=1)
 
-print(df.columns[df.columns.duplicated()])
-print(df["type"].head())
+df = pd.concat(
+    [
+        df,
+        keyword_encoded
+    ],
+    axis=1
+)
+
+# -------------------------
+# Ability encoding (TF-IDF)
+# -------------------------
+
+#df["ability"] = df["ability"].fillna("").astype(str)
+
+#tfidf = TfidfVectorizer(
+#    max_features=200,   # kontroll alatt tartja a feature számot
+#    stop_words="english",
+#    token_pattern=r"(?u)\b[a-zA-Z]{3,}\b"
+#)
+
+#ability_matrix = tfidf.fit_transform(df["ability"])
+
+#ability_df = pd.DataFrame(
+#    ability_matrix.toarray(),
+#    columns=[
+#        f"ability_{x}"
+#        for x in tfidf.get_feature_names_out()
+#    ],
+#    index=df.index
+#)
+
+#df = pd.concat([df, ability_df], axis=1)
+
+#print(df.columns[df.columns.duplicated()])
+#print(df["type"].head())
 
 # -------------------------
 # Eldobjuk a nem használt oszlopokat
@@ -111,7 +179,9 @@ drop_columns = [
     "name",
     "ability",
     "set_name",
-    "subtypes"
+    "subtypes",
+    "card_key",
+    "ability_keywords"
 ]
 
 df = df.drop(columns=drop_columns)

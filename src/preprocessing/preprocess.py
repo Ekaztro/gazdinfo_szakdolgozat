@@ -254,8 +254,6 @@ card_identity = [
     "rarity"
 ]
 
-before = len(df)
-
 df = (
     df
     .sort_values("market_price")
@@ -265,11 +263,99 @@ df = (
     )
 )
 
-after = len(df)
+# -------------------------
+# Known card values
+# -------------------------
 
-print(
-    f"Duplikált kártyák eltávolítva: {before-after}"
+all_names = set(
+    df["name"]
+    .dropna()
+    .astype(str)
+    .str.lower()
+    .str.strip()
 )
+
+all_card_keys = set(
+    df["card_key"]
+    .dropna()
+    .astype(str)
+    .str.lower()
+    .str.strip()
+)
+
+
+all_subtypes = set()
+
+for value in df["subtypes"].dropna():
+
+    value = str(value)
+
+    for subtype in value.split(","):
+
+        subtype = (
+            subtype
+            .replace("[", "")
+            .replace("]", "")
+            .replace("'", "")
+            .strip()
+            .lower()
+        )
+
+        if subtype:
+            all_subtypes.add(subtype)
+
+
+# -------------------------
+# Ability keyword extraction
+# -------------------------
+
+def extract_ability_keywords(row):
+
+    ability = str(row["ability"])
+
+    brackets = re.findall(
+        r"\[([^\]]+)\]",
+        ability
+    )
+
+    keywords = []
+
+    for word in brackets:
+
+        clean_word = (
+            word
+            .strip()
+            .lower()
+        )
+
+
+        # kártyanév
+        if clean_word in all_names:
+            continue
+
+
+        # card_key
+        if clean_word in all_card_keys:
+            continue
+
+
+        # subtype
+        if clean_word in all_subtypes:
+            continue
+
+
+        keywords.append(
+            word.strip()
+        )
+
+
+    return keywords
+
+df["ability_keywords"] = df.apply(
+    extract_ability_keywords,
+    axis=1
+)
+
 # -------------------------
 # Új CSV mentése
 # -------------------------
