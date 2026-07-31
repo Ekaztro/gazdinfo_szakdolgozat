@@ -400,6 +400,66 @@ df["ability_keywords"] = df["ability_keywords"].apply(
 )
 
 # -------------------------
+# Ability keyword normalization
+# -------------------------
+
+def normalize_keyword(keyword):
+
+    keyword = keyword.strip()
+
+
+    replacements = {
+
+        # Activate
+        "Activate:Main": "Activate: Main",
+
+        # Play
+        "On play": "On Play",
+        "on play": "On Play",
+
+        # DON
+        "DON!!x1": "DON!! x1",
+        "DON!!×1": "DON!! x1",
+
+        "DON!!x2": "DON!! x2",
+        "DON!!×2": "DON!! x2",
+
+        "DON!!x3": "DON!! x3",
+        "DON!!×3": "DON!! x3",
+
+        # Rush
+        "Rush: Character": "Rush"
+    }
+
+
+    if keyword in replacements:
+        return replacements[keyword]
+
+
+    return keyword
+
+
+
+def normalize_keyword_list(keywords):
+
+    result = []
+
+    for k in keywords:
+
+        k = normalize_keyword(k)
+
+        if k not in result:
+            result.append(k)
+
+    return result
+
+
+
+df["ability_keywords"] = df["ability_keywords"].apply(
+    normalize_keyword_list
+)
+
+# -------------------------
 # Debug ability keywords
 # -------------------------
 
