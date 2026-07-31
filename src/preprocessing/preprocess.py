@@ -460,30 +460,6 @@ df["ability_keywords"] = df["ability_keywords"].apply(
 )
 
 # -------------------------
-# Debug ability keywords
-# -------------------------
-
-print("\n===== ABILITY KEYWORDS DEBUG =====")
-
-for i, row in df.head(50).iterrows():
-
-    print("KEYWORDS:")
-    print(row["ability_keywords"])
-
-print("\n===== UNIQUE KEYWORDS =====")
-
-all_keywords = set()
-
-for keywords in df["ability_keywords"]:
-    if isinstance(keywords, list):
-        for k in keywords:
-            all_keywords.add(k)
-
-print(sorted(all_keywords))
-
-print("\nKeyword count:", len(all_keywords))
-
-# -------------------------
 # Új CSV mentése
 # -------------------------
 

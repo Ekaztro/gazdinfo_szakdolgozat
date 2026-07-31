@@ -36,8 +36,6 @@ df = pd.read_csv(input_path)
 
 df_non_full = df[df["market_price"] <= 5].copy()
 
-print(df_non_full.dtypes.value_counts())
-
 print(df_non_full.isnull().sum().sum())
 
 print(df_non_full["market_price"].describe())
@@ -91,9 +89,11 @@ models = {
     ),
 
     "XGBoost": XGBRegressor(
-        n_estimators=300,
-        learning_rate=0.05,
-        max_depth=6,
+        n_estimators=500,
+        learning_rate=0.03,
+        max_depth=3,
+        subsample=0.8,
+        colsample_bytree=0.8,
         random_state=42
     ),
 
@@ -143,6 +143,11 @@ for model_name, model in models.items():
 
     predictions = np.expm1(predictions_log)
 
+    predictions = np.maximum(
+        predictions,
+        0
+    )
+
     # -------------------------
     # Kiértékelés
     # -------------------------
@@ -152,12 +157,18 @@ for model_name, model in models.items():
         predictions
     )
 
+    log_mae = mean_absolute_error(
+        y_test,
+        predictions_log
+    )
+
     all_scores.append({
         "model": model_name,
         "mae": mae
     })
 
     print(f"MAE: {mae:.2f}")
+
 
     # -------------------------
     # Feature Importance

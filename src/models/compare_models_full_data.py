@@ -80,9 +80,11 @@ models = {
     ),
 
     "XGBoost": XGBRegressor(
-        n_estimators=300,
-        learning_rate=0.05,
-        max_depth=6,
+        n_estimators=500,
+        learning_rate=0.03,
+        max_depth=3,
+        subsample=0.8,
+        colsample_bytree=0.8,
         random_state=42
     ),
 
@@ -131,6 +133,11 @@ for model_name, model in models.items():
 
     predictions = np.expm1(predictions_log)
 
+    predictions = np.maximum(
+        predictions,
+        0
+    )
+
     y_test_original = np.expm1(y_test)
 
     # -------------------------
@@ -142,12 +149,18 @@ for model_name, model in models.items():
         predictions
     )
 
+    log_mae = mean_absolute_error(
+        y_test,
+        predictions_log
+    )
+
     all_scores.append({
         "model": model_name,
         "mae": mae
     })
 
     print(f"MAE: {mae:.2f}")
+    print(f"Log MAE: {log_mae:.3f}")
 
     # -------------------------
     # Feature Importance
