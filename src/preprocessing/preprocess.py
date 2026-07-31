@@ -229,7 +229,7 @@ def create_card_key(name):
 
     # kötőjeles kiadásazonosítók törlése
     name = re.sub(
-        r"\s*-\s*[A-Z0-9]+[-0-9]*",
+        r"\s+-\s+[A-Z]{1,4}\d{1,3}$",
         "",
         name
     )
@@ -264,23 +264,34 @@ df = (
 )
 
 # -------------------------
+# Text normalization
+# -------------------------
+
+def normalize_text(value):
+
+    return (
+        str(value)
+        .lower()
+        .replace(".", "")
+        .replace(" ", "")
+        .replace("-", "")
+        .strip()
+    )
+
+
+# -------------------------
 # Known card values
 # -------------------------
 
 all_names = set(
-    df["name"]
-    .dropna()
-    .astype(str)
-    .str.lower()
-    .str.strip()
+    normalize_text(create_card_key(x))
+    for x in df["name"].dropna()
 )
 
+
 all_card_keys = set(
-    df["card_key"]
-    .dropna()
-    .astype(str)
-    .str.lower()
-    .str.strip()
+    normalize_text(x)
+    for x in df["card_key"].dropna()
 )
 
 
@@ -288,9 +299,7 @@ all_subtypes = set()
 
 for value in df["subtypes"].dropna():
 
-    value = str(value)
-
-    for subtype in value.split(","):
+    for subtype in str(value).split(","):
 
         subtype = (
             subtype
@@ -298,23 +307,25 @@ for value in df["subtypes"].dropna():
             .replace("]", "")
             .replace("'", "")
             .strip()
-            .lower()
         )
 
         if subtype:
-            all_subtypes.add(subtype)
+            all_subtypes.add(
+                normalize_text(subtype)
+            )
 
 
 # -------------------------
 # Ability keyword extraction
 # -------------------------
 
+
 def extract_ability_keywords(row):
 
     ability = str(row["ability"])
 
     brackets = re.findall(
-        r"\[([^\]]+)\]",
+        r"\[([A-Za-z0-9:!×' +\-]+)]",
         ability
     )
 
@@ -322,12 +333,11 @@ def extract_ability_keywords(row):
 
     for word in brackets:
 
-        clean_word = (
-            word
-            .strip()
-            .lower()
-        )
+        clean_word = normalize_text(word)
 
+        # számok kidobása
+        if clean_word.isdigit():
+            continue
 
         # kártyanév
         if clean_word in all_names:
@@ -355,6 +365,63 @@ df["ability_keywords"] = df.apply(
     extract_ability_keywords,
     axis=1
 )
+
+# -------------------------
+# Remove invalid ability keywords
+# -------------------------
+
+def validate_keywords(keywords):
+
+    valid = []
+
+    for k in keywords:
+
+        k = k.strip()
+
+        # túl hosszú szöveg nem keyword
+        if len(k.split()) > 4:
+            continue
+
+        # mondat jellegű
+        if ":" in k and len(k) > 20:
+            continue
+
+        # túl hosszú
+        if len(k) > 40:
+            continue
+
+        valid.append(k)
+
+    return valid
+
+
+df["ability_keywords"] = df["ability_keywords"].apply(
+    validate_keywords
+)
+
+# -------------------------
+# Debug ability keywords
+# -------------------------
+
+print("\n===== ABILITY KEYWORDS DEBUG =====")
+
+for i, row in df.head(50).iterrows():
+
+    print("KEYWORDS:")
+    print(row["ability_keywords"])
+
+print("\n===== UNIQUE KEYWORDS =====")
+
+all_keywords = set()
+
+for keywords in df["ability_keywords"]:
+    if isinstance(keywords, list):
+        for k in keywords:
+            all_keywords.add(k)
+
+print(sorted(all_keywords))
+
+print("\nKeyword count:", len(all_keywords))
 
 # -------------------------
 # Új CSV mentése
