@@ -34,6 +34,9 @@ output_dir.mkdir(parents=True, exist_ok=True)
 # -------------------------
 
 df = pd.read_csv(input_path)
+df_low=df[df["market_price"] <= 1].copy()
+df_mid=df[(df["market_price"] > 1) & (df["market_price"] <= 5)].copy()
+df_high=df[df["market_price"] > 5].copy()
 
 # -------------------------
 # Feature / target split
@@ -76,6 +79,9 @@ models = {
     ),
 
     "Gradient Boosting": GradientBoostingRegressor(
+        n_estimators=500,
+        learning_rate=0.03,
+        max_depth=4,
         random_state=42
     ),
 
@@ -112,6 +118,7 @@ models = {
 # -------------------------
 
 all_scores = []
+y_test_original = np.expm1(y_test)
 
 for model_name, model in models.items():
 
@@ -137,8 +144,6 @@ for model_name, model in models.items():
         predictions,
         0
     )
-
-    y_test_original = np.expm1(y_test)
 
     # -------------------------
     # Kiértékelés
