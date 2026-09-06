@@ -78,6 +78,40 @@ subtype_encoded = pd.DataFrame(
 df = pd.concat([df, subtype_encoded], axis=1)
 
 # -------------------------
+# Ability subtype references
+# -------------------------
+
+ability_text = df["ability"].fillna("").astype(str)
+
+ability_subtype_encoded = pd.DataFrame(
+    {
+        f"ability_subtype_{subtype}": ability_text.str.contains(
+            re.escape(subtype),
+            case=False,
+            regex=True,
+            na=False
+        ).astype(int)
+        for subtype in mlb.classes_
+    },
+    index=df.index
+)
+
+# Csak azokat a subtype-reference feature-öket tartjuk meg,
+# amelyek legalább egy kártyán előfordulnak
+ability_subtype_encoded = ability_subtype_encoded.loc[
+    :,
+    ability_subtype_encoded.sum(axis=0) > 0
+]
+
+df = pd.concat(
+    [
+        df,
+        ability_subtype_encoded
+    ],
+    axis=1
+)
+
+# -------------------------
 # Ability keywords parsing
 # -------------------------
 
@@ -144,32 +178,87 @@ df = pd.concat(
 )
 
 # -------------------------
+# Remove keyword text from ability
+# -------------------------
+
+df["ability_tfidf"] = df["ability"].fillna("").astype(str)
+
+# Hosszabb keyword először
+keywords_to_remove = sorted(
+    mlb_keywords.classes_,
+    key=len,
+    reverse=True
+)
+
+for keyword in keywords_to_remove:
+
+    pattern = re.escape(keyword)
+
+    df["ability_tfidf"] = (
+        df["ability_tfidf"]
+        .str.replace(pattern, " ", regex=True)
+    )
+
+# Felesleges whitespace eltávolítása
+df["ability_tfidf"] = (
+    df["ability_tfidf"]
+    .str.replace(r"\s+", " ", regex=True)
+    .str.strip()
+)
+
+# -------------------------
+# Remove subtype references from ability
+# -------------------------
+
+subtypes_to_remove = sorted(
+    mlb.classes_,
+    key=len,
+    reverse=True
+)
+
+for subtype in subtypes_to_remove:
+
+    pattern = re.escape(subtype)
+
+    df["ability_tfidf"] = (
+        df["ability_tfidf"]
+        .str.replace(pattern, " ", regex=True)
+    )
+
+df["ability_tfidf"] = (
+    df["ability_tfidf"]
+    .str.replace(r"\s+", " ", regex=True)
+    .str.strip()
+)
+
+
+# -------------------------
 # Ability encoding (TF-IDF)
 # -------------------------
 
-#df["ability"] = df["ability"].fillna("").astype(str)
+df["ability"] = df["ability"].fillna("").astype(str)
 
-#tfidf = TfidfVectorizer(
-#    max_features=200,   # kontroll alatt tartja a feature számot
-#    stop_words="english",
-#    token_pattern=r"(?u)\b[a-zA-Z]{3,}\b"
-#)
+tfidf = TfidfVectorizer(
+    max_features=50,
+    stop_words="english",
+    token_pattern=r"(?u)\b[a-zA-Z]{3,}\b"
+)
 
-#ability_matrix = tfidf.fit_transform(df["ability"])
+ability_matrix = tfidf.fit_transform(df["ability_tfidf"])
 
-#ability_df = pd.DataFrame(
-#    ability_matrix.toarray(),
-#    columns=[
-#        f"ability_{x}"
-#        for x in tfidf.get_feature_names_out()
-#    ],
-#    index=df.index
-#)
+ability_df = pd.DataFrame(
+    ability_matrix.toarray(),
+    columns=[
+        f"ability_{x}"
+        for x in tfidf.get_feature_names_out()
+    ],
+    index=df.index
+)
 
-#df = pd.concat([df, ability_df], axis=1)
+df = pd.concat([df, ability_df], axis=1)
 
-#print(df.columns[df.columns.duplicated()])
-#print(df["type"].head())
+print("Number of ability features:", len(tfidf.get_feature_names_out()))
+print("Total number of features:", len(df.columns))
 
 # -------------------------
 # Eldobjuk a nem használt oszlopokat
@@ -181,7 +270,9 @@ drop_columns = [
     "set_name",
     "subtypes",
     "card_key",
-    "ability_keywords"
+    "ability_keywords",
+    "ability_tfidf",
+    #"ability_subtype"
 ]
 
 df = df.drop(columns=drop_columns)
