@@ -236,28 +236,28 @@ df["ability_tfidf"] = (
 # Ability encoding (TF-IDF)
 # -------------------------
 
-df["ability"] = df["ability"].fillna("").astype(str)
+#df["ability"] = df["ability"].fillna("").astype(str)
 
-tfidf = TfidfVectorizer(
-    max_features=50,
-    stop_words="english",
-    token_pattern=r"(?u)\b[a-zA-Z]{3,}\b"
-)
+#tfidf = TfidfVectorizer(
+#    max_features=50,
+#    stop_words="english",
+#    token_pattern=r"(?u)\b[a-zA-Z]{3,}\b"
+#)
 
-ability_matrix = tfidf.fit_transform(df["ability_tfidf"])
+#ability_matrix = tfidf.fit_transform(df["ability_tfidf"])
 
-ability_df = pd.DataFrame(
-    ability_matrix.toarray(),
-    columns=[
-        f"ability_{x}"
-        for x in tfidf.get_feature_names_out()
-    ],
-    index=df.index
-)
+#ability_df = pd.DataFrame(
+#    ability_matrix.toarray(),
+#    columns=[
+#        f"ability_{x}"
+#        for x in tfidf.get_feature_names_out()
+#    ],
+#    index=df.index
+#)
 
-df = pd.concat([df, ability_df], axis=1)
+#df = pd.concat([df, ability_df], axis=1)
 
-print("Number of ability features:", len(tfidf.get_feature_names_out()))
+#print("Number of ability features:", len(tfidf.get_feature_names_out()))
 print("Total number of features:", len(df.columns))
 
 # -------------------------

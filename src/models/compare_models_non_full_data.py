@@ -58,65 +58,695 @@ def compare_models(df_data, dataset_name, output_dir):
         random_state=42
     )
 
-    # -------------------------
-    # Modell létrehozása
-    # -------------------------
+    # =========================================================
+    # LOW modellek
+    # =========================================================
 
-    models = {
-        "Decision Tree": DecisionTreeRegressor(
-            random_state=42
-        ),
+    if dataset_name == "LOW":
 
-        "Random Forest": RandomForestRegressor(
-            n_estimators=100,
-            random_state=42,
-            n_jobs=-1
-        ),
+        models = {
 
-        "Extra Trees": ExtraTreesRegressor(
-            n_estimators=100,
-            random_state=42,
-            n_jobs=-1
-        ),
+            # -------------------------
+            # Decision Tree
+            # -------------------------
 
-        "Gradient Boosting": GradientBoostingRegressor(
-            n_estimators=500,
-            learning_rate=0.03,
-            max_depth=4,
-            random_state=42
-        ),
+            "Decision Tree": DecisionTreeRegressor(
+                random_state=42
+            ),
 
-        "XGBoost": XGBRegressor(
-            n_estimators=500,
-            learning_rate=0.03,
-            max_depth=3,
-            subsample=0.8,
-            colsample_bytree=0.8,
-            random_state=42
-        ),
+            # -------------------------
+            # Random Forest
+            # -------------------------
 
-        "LightGBM": LGBMRegressor(
-            n_estimators=300,
-            learning_rate=0.05,
-            random_state=42
-        ),
+            "Random Forest": RandomForestRegressor(
+                random_state=42,
+                n_jobs=-1
+            ),
 
-        "Hist Gradient Boosting": HistGradientBoostingRegressor(
-            max_iter=300,
-            learning_rate=0.05,
-            random_state=42
-        ),
+            "Random Forest - 1": RandomForestRegressor(
+                n_estimators=200,
+                max_depth=10,
+                random_state=42,
+                n_jobs=-1
+            ),
 
-        "AdaBoost": AdaBoostRegressor(
-            n_estimators=200,
-            learning_rate=0.05,
-            random_state=42
-        )
-    }
+            "Random Forest - 2": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=10,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
 
-    # -------------------------
-    # Modellek kiértékelése
-    # -------------------------
+            "Random Forest - 3": RandomForestRegressor(
+                n_estimators=500,
+                max_depth=10,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 4": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=8,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 5": RandomForestRegressor(
+                n_estimators=400,
+                max_depth=8,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 6": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=7,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 7": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=8,
+                min_samples_leaf=1,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 8": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=6,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 9": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=9,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            # -------------------------
+            # Extra Trees
+            # -------------------------
+
+            "Extra Trees": ExtraTreesRegressor(
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            # -------------------------
+            # Gradient Boosting
+            # -------------------------
+
+            "Gradient Boosting": GradientBoostingRegressor(
+                random_state=42
+            ),
+
+            "Gradient Boosting - 1": GradientBoostingRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 2": GradientBoostingRegressor(
+                n_estimators=200,
+                learning_rate=0.04,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 3": GradientBoostingRegressor(
+                n_estimators=250,
+                learning_rate=0.03,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 4": GradientBoostingRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                max_depth=3,
+                random_state=42
+            ),
+
+            # -------------------------
+            # XGBoost
+            # -------------------------
+
+            "XGBoost": XGBRegressor(
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 1": XGBRegressor(
+                n_estimators=100,
+                learning_rate=0.05,
+                max_depth=3,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 2": XGBRegressor(
+                n_estimators=200,
+                learning_rate=0.05,
+                max_depth=3,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 3": XGBRegressor(
+                n_estimators=300,
+                learning_rate=0.03,
+                max_depth=3,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 4": XGBRegressor(
+                n_estimators=400,
+                learning_rate=0.02,
+                max_depth=3,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 5": XGBRegressor(
+                n_estimators=200,
+                learning_rate=0.05,
+                max_depth=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 6": XGBRegressor(
+                n_estimators=300,
+                learning_rate=0.03,
+                max_depth=4,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 7": XGBRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                max_depth=3,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 8": XGBRegressor(
+                n_estimators=250,
+                learning_rate=0.04,
+                max_depth=3,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 9": XGBRegressor(
+                n_estimators=200,
+                learning_rate=0.04,
+                max_depth=3,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "XGBoost - 10": XGBRegressor(
+                n_estimators=250,
+                learning_rate=0.03,
+                max_depth=4,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            # -------------------------
+            # LightGBM
+            # -------------------------
+
+            "LightGBM": LGBMRegressor(
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 1": LGBMRegressor(
+                n_estimators=100,
+                learning_rate=0.05,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 2": LGBMRegressor(
+                n_estimators=200,
+                learning_rate=0.05,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 3": LGBMRegressor(
+                n_estimators=200,
+                learning_rate=0.03,
+                num_leaves=31,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 4": LGBMRegressor(
+                n_estimators=300,
+                learning_rate=0.03,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 5": LGBMRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 6": LGBMRegressor(
+                n_estimators=100,
+                learning_rate=0.03,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 7": LGBMRegressor(
+                n_estimators=150,
+                learning_rate=0.04,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            # -------------------------
+            # Hist Gradient Boosting
+            # -------------------------
+
+            "Hist Gradient Boosting": HistGradientBoostingRegressor(
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 1": HistGradientBoostingRegressor(
+                max_iter=100,
+                learning_rate=0.05,
+                max_leaf_nodes=15,
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 2": HistGradientBoostingRegressor(
+                max_iter=150,
+                learning_rate=0.05,
+                max_leaf_nodes=15,
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 3": HistGradientBoostingRegressor(
+                max_iter=100,
+                learning_rate=0.04,
+                max_leaf_nodes=15,
+                random_state=42
+            ),
+
+            # -------------------------
+            # AdaBoost
+            # -------------------------
+
+            "AdaBoost": AdaBoostRegressor(
+                random_state=42
+            )
+
+        }
+
+
+    # =========================================================
+    # MID modellek
+    # =========================================================
+
+    else:
+
+        models = {
+
+            # -------------------------
+            # Decision Tree
+            # -------------------------
+
+            "Decision Tree": DecisionTreeRegressor(
+                random_state=42
+            ),
+
+            # -------------------------
+            # Random Forest
+            # -------------------------
+
+            "Random Forest": RandomForestRegressor(
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 1": RandomForestRegressor(
+                n_estimators=200,
+                max_depth=10,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 2": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=10,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 3": RandomForestRegressor(
+                n_estimators=500,
+                max_depth=10,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 4": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=8,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 5": RandomForestRegressor(
+                n_estimators=400,
+                max_depth=8,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 6": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=8,
+                min_samples_leaf=1,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 7": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=6,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 8": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=7,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            "Random Forest - 9": RandomForestRegressor(
+                n_estimators=300,
+                max_depth=9,
+                min_samples_leaf=2,
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            # -------------------------
+            # Extra Trees
+            # -------------------------
+
+            "Extra Trees": ExtraTreesRegressor(
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            # -------------------------
+            # Gradient Boosting
+            # -------------------------
+
+            "Gradient Boosting": GradientBoostingRegressor(
+                random_state=42
+            ),
+
+            "Gradient Boosting - 1": GradientBoostingRegressor(
+                n_estimators=100,
+                learning_rate=0.05,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 2": GradientBoostingRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 3": GradientBoostingRegressor(
+                n_estimators=200,
+                learning_rate=0.05,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 4": GradientBoostingRegressor(
+                n_estimators=150,
+                learning_rate=0.04,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 5": GradientBoostingRegressor(
+                n_estimators=200,
+                learning_rate=0.04,
+                max_depth=2,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 6": GradientBoostingRegressor(
+                n_estimators=100,
+                learning_rate=0.05,
+                max_depth=3,
+                random_state=42
+            ),
+
+            "Gradient Boosting - 7": GradientBoostingRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                max_depth=3,
+                random_state=42
+            ),
+
+            # -------------------------
+            # XGBoost
+            # -------------------------
+
+            "XGBoost": XGBRegressor(
+                random_state=42,
+                n_jobs=-1
+            ),
+
+            # -------------------------
+            # LightGBM
+            # -------------------------
+
+            "LightGBM": LGBMRegressor(
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 1": LGBMRegressor(
+                n_estimators=100,
+                learning_rate=0.05,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 2": LGBMRegressor(
+                n_estimators=200,
+                learning_rate=0.05,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 3": LGBMRegressor(
+                n_estimators=200,
+                learning_rate=0.03,
+                num_leaves=31,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 4": LGBMRegressor(
+                n_estimators=300,
+                learning_rate=0.03,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 5": LGBMRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            "LightGBM - 6": LGBMRegressor(
+                n_estimators=100,
+                learning_rate=0.04,
+                num_leaves=15,
+                random_state=42,
+                n_jobs=-1,
+                verbosity=-1
+            ),
+
+            # -------------------------
+            # Hist Gradient Boosting
+            # -------------------------
+
+            "Hist Gradient Boosting": HistGradientBoostingRegressor(
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 1": HistGradientBoostingRegressor(
+                max_iter=100,
+                learning_rate=0.05,
+                max_leaf_nodes=15,
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 2": HistGradientBoostingRegressor(
+                max_iter=150,
+                learning_rate=0.05,
+                max_leaf_nodes=15,
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 3": HistGradientBoostingRegressor(
+                max_iter=100,
+                learning_rate=0.03,
+                max_leaf_nodes=31,
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 4": HistGradientBoostingRegressor(
+                max_iter=100,
+                learning_rate=0.05,
+                max_leaf_nodes=10,
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 5": HistGradientBoostingRegressor(
+                max_iter=150,
+                learning_rate=0.03,
+                max_leaf_nodes=31,
+                random_state=42
+            ),
+
+            "Hist Gradient Boosting - 6": HistGradientBoostingRegressor(
+                max_iter=200,
+                learning_rate=0.03,
+                max_leaf_nodes=31,
+                random_state=42
+            ),
+
+            # -------------------------
+            # AdaBoost
+            # -------------------------
+
+            "AdaBoost": AdaBoostRegressor(
+                random_state=42
+            ),
+
+            "AdaBoost - 1": AdaBoostRegressor(
+                n_estimators=50,
+                learning_rate=0.05,
+                random_state=42
+            ),
+
+            "AdaBoost - 2": AdaBoostRegressor(
+                n_estimators=100,
+                learning_rate=0.05,
+                random_state=42
+            ),
+
+            "AdaBoost - 3": AdaBoostRegressor(
+                n_estimators=150,
+                learning_rate=0.05,
+                random_state=42
+            ),
+
+            "AdaBoost - 4": AdaBoostRegressor(
+                n_estimators=100,
+                learning_rate=0.03,
+                random_state=42
+            ),
+
+            "AdaBoost - 5": AdaBoostRegressor(
+                n_estimators=100,
+                learning_rate=0.1,
+                random_state=42
+            ),
+
+            "AdaBoost - 6": AdaBoostRegressor(
+                n_estimators=75,
+                learning_rate=0.05,
+                random_state=42
+            ),
+
+            "AdaBoost - 7": AdaBoostRegressor(
+                n_estimators=125,
+                learning_rate=0.05,
+                random_state=42
+            ),
+
+            "AdaBoost - 8": AdaBoostRegressor(
+                n_estimators=100,
+                learning_rate=0.04,
+                random_state=42
+            )
+
+        }
+
+    # =========================================================
+    # MODELLEK KIÉRTÉKELÉSE
+    # =========================================================
 
     all_scores = []
 
@@ -124,23 +754,30 @@ def compare_models(df_data, dataset_name, output_dir):
 
     for model_name, model in models.items():
 
-        print(f"\n{'='*50}")
+        print(f"\n{'=' * 60}")
         print(f"{dataset_name} - {model_name}")
-        print(f"{'='*50}")
+        print(f"{'=' * 60}")
 
         # -------------------------
         # Training
         # -------------------------
 
-        model.fit(X_train, y_train)
+        model.fit(
+            X_train,
+            y_train
+        )
 
         # -------------------------
         # Predikció
         # -------------------------
 
-        predictions_log = model.predict(X_test)
+        predictions_log = model.predict(
+            X_test
+        )
 
-        predictions = np.expm1(predictions_log)
+        predictions = np.expm1(
+            predictions_log
+        )
 
         predictions = np.maximum(
             predictions,
@@ -161,14 +798,13 @@ def compare_models(df_data, dataset_name, output_dir):
             "mae": mae
         })
 
-        print(f"MAE: {mae:.2f}")
+        print(f"MAE: {mae:.4f}")
 
-        # -------------------------
+        # =====================================================
         # Feature Importance
-        # -------------------------
+        # =====================================================
 
         if hasattr(model, "feature_importances_"):
-
             importance_df = pd.DataFrame({
                 "feature": X.columns,
                 "importance": model.feature_importances_
@@ -179,24 +815,27 @@ def compare_models(df_data, dataset_name, output_dir):
                 ascending=False
             )
 
-            print("\nTop 10 feature:")
-            print(importance_df.head(10))
+            #print("\nTop 10 feature:")
+            #print(
+            #    importance_df.head(10)
+            #)
 
-        # -------------------------
+        # =====================================================
         # Results DF
-        # -------------------------
+        # =====================================================
 
         results = pd.DataFrame({
             "actual": y_test_original.values,
             "predicted": predictions
         })
 
-        # -------------------------
+        # =====================================================
         # Error analysis
-        # -------------------------
+        # =====================================================
 
         results["error"] = abs(
-            results["actual"] - results["predicted"]
+            results["actual"] -
+            results["predicted"]
         )
 
         worst_predictions = results.sort_values(
@@ -204,17 +843,35 @@ def compare_models(df_data, dataset_name, output_dir):
             ascending=False
         )
 
-        print("\nLegrosszabb predikciók:")
-        print(worst_predictions.head(20))
+        #print("\nLegrosszabb predikciók:")
+        #print(
+        #    worst_predictions.head(20)
+        #)
 
-        safe_name = model_name.replace(" ", "_")
+        # =====================================================
+        # Biztonságos fájlnév
+        # =====================================================
 
-        # -------------------------
+        safe_name = (
+            model_name
+            .replace(" ", "_")
+        )
+
+        # =====================================================
         # Error by price range
-        # -------------------------
+        # =====================================================
 
         if dataset_name == "LOW":
-            price_bins = [0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+            price_bins = [
+                0,
+                0.2,
+                0.4,
+                0.6,
+                0.8,
+                1.0
+            ]
+
             price_labels = [
                 "$0–$0.20",
                 "$0.20–$0.40",
@@ -224,7 +881,15 @@ def compare_models(df_data, dataset_name, output_dir):
             ]
 
         elif dataset_name == "MID":
-            price_bins = [1, 2, 3, 4, 5]
+
+            price_bins = [
+                1,
+                2,
+                3,
+                4,
+                5
+            ]
+
             price_labels = [
                 "$1–$2",
                 "$2–$3",
@@ -244,14 +909,30 @@ def compare_models(df_data, dataset_name, output_dir):
             observed=False
         )["error"].mean()
 
-        plt.figure(figsize=(12, 8))
+        # -------------------------
+        # Plot
+        # -------------------------
 
-        range_errors.plot(kind="bar")
+        plt.figure(
+            figsize=(12, 8)
+        )
 
-        plt.ylabel("Average prediction error")
-        plt.xlabel("Price range")
+        range_errors.plot(
+            kind="bar"
+        )
+
+        plt.ylabel(
+            "Average prediction error"
+        )
+
+        plt.xlabel(
+            "Price range"
+        )
+
         plt.title(
-            f"Error by price range - {dataset_name} - {model_name}"
+            f"Error by price range - "
+            f"{dataset_name} - "
+            f"{model_name}"
         )
 
         plt.savefig(
@@ -263,11 +944,13 @@ def compare_models(df_data, dataset_name, output_dir):
 
         plt.close()
 
-        # -------------------------
+        # =====================================================
         # Actual vs Predicted
-        # -------------------------
+        # =====================================================
 
-        plt.figure(figsize=(10, 10))
+        plt.figure(
+            figsize=(10, 10)
+        )
 
         plt.scatter(
             results["actual"],
@@ -276,24 +959,74 @@ def compare_models(df_data, dataset_name, output_dir):
         )
 
         if dataset_name == "LOW":
-            plt.xlim(0, 1)
-            plt.ylim(0, 1)
 
-            plt.xticks(np.arange(0, 1.1, 0.1))
-            plt.yticks(np.arange(0, 1.1, 0.1))
+            plt.xlim(
+                0,
+                1
+            )
+
+            plt.ylim(
+                0,
+                1
+            )
+
+            plt.xticks(
+                np.arange(
+                    0,
+                    1.1,
+                    0.1
+                )
+            )
+
+            plt.yticks(
+                np.arange(
+                    0,
+                    1.1,
+                    0.1
+                )
+            )
+
 
         elif dataset_name == "MID":
-            plt.xlim(1, 5)
-            plt.ylim(1, 5)
 
-            plt.xticks(np.arange(1, 5.5, 0.5))
-            plt.yticks(np.arange(1, 5.5, 0.5))
+            plt.xlim(
+                1,
+                5
+            )
 
-        plt.xlabel("Actual price")
-        plt.ylabel("Predicted price")
+            plt.ylim(
+                1,
+                5
+            )
+
+            plt.xticks(
+                np.arange(
+                    1,
+                    5.5,
+                    0.5
+                )
+            )
+
+            plt.yticks(
+                np.arange(
+                    1,
+                    5.5,
+                    0.5
+                )
+            )
+
+        plt.xlabel(
+            "Actual price"
+        )
+
+        plt.ylabel(
+            "Predicted price"
+        )
 
         plt.title(
-            f"Actual vs Predicted - {dataset_name} - {model_name}"
+            f"Actual vs Predicted - "
+            f"{dataset_name} - "
+            f"{model_name}"
         )
 
         plt.savefig(
@@ -305,33 +1038,59 @@ def compare_models(df_data, dataset_name, output_dir):
 
         plt.close()
 
+    # =========================================================
+    # ÖSSZES MODELL EREDMÉNYE
+    # =========================================================
+
     print("\n")
-    print("=" * 50)
+    print("=" * 60)
     print(f"ÖSSZES MODELL - {dataset_name}")
-    print("=" * 50)
+    print("=" * 60)
 
-    scores_df = pd.DataFrame(all_scores)
+    scores_df = pd.DataFrame(
+        all_scores
+    )
 
-    scores_df = scores_df.sort_values("mae")
+    scores_df = scores_df.sort_values(
+        "mae"
+    )
 
-    print(scores_df)
+    print(
+        scores_df.to_string(
+            index=False
+        )
+    )
 
     return scores_df
 
-# -------------------------
+
+# =========================================================
 # Kimeneti mappák
-# -------------------------
+# =========================================================
 
-low_output_dir = output_dir / "low"
-mid_output_dir = output_dir / "mid"
+low_output_dir = (
+        output_dir /
+        "low"
+)
 
-low_output_dir.mkdir(parents=True, exist_ok=True)
-mid_output_dir.mkdir(parents=True, exist_ok=True)
+mid_output_dir = (
+        output_dir /
+        "mid"
+)
 
+low_output_dir.mkdir(
+    parents=True,
+    exist_ok=True
+)
 
-# -------------------------
-# Low modellek
-# -------------------------
+mid_output_dir.mkdir(
+    parents=True,
+    exist_ok=True
+)
+
+# =========================================================
+# LOW modellek
+# =========================================================
 
 low_scores = compare_models(
     df_low,
@@ -339,10 +1098,9 @@ low_scores = compare_models(
     low_output_dir
 )
 
-
-# -------------------------
-# Mid modellek
-# -------------------------
+# =========================================================
+# MID modellek
+# =========================================================
 
 mid_scores = compare_models(
     df_mid,
