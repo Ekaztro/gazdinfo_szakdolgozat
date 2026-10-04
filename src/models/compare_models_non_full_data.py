@@ -79,77 +79,14 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "Random Forest": RandomForestRegressor(
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 1": RandomForestRegressor(
-                n_estimators=200,
-                max_depth=10,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 2": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=10,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 3": RandomForestRegressor(
-                n_estimators=500,
-                max_depth=10,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 4": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=8,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 5": RandomForestRegressor(
-                n_estimators=400,
-                max_depth=8,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 6": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=7,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 7": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=8,
-                min_samples_leaf=1,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 8": RandomForestRegressor(
-                n_estimators=300,
+                n_estimators=1000,
                 max_depth=6,
                 min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 9": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=9,
-                min_samples_leaf=2,
+                min_samples_split=8,
+                max_features=0.4,
+                max_leaf_nodes=48,
+                criterion="absolute_error",
+                bootstrap=False,
                 random_state=42,
                 n_jobs=-1
             ),
@@ -422,77 +359,15 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "Random Forest": RandomForestRegressor(
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 1": RandomForestRegressor(
-                n_estimators=200,
-                max_depth=10,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 2": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=10,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 3": RandomForestRegressor(
-                n_estimators=500,
-                max_depth=10,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 4": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=8,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 5": RandomForestRegressor(
-                n_estimators=400,
-                max_depth=8,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 6": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=8,
-                min_samples_leaf=1,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 7": RandomForestRegressor(
-                n_estimators=300,
+                n_estimators=150,
                 max_depth=6,
                 min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 8": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=7,
-                min_samples_leaf=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "Random Forest - 9": RandomForestRegressor(
-                n_estimators=300,
-                max_depth=9,
-                min_samples_leaf=2,
+                min_samples_split=4,
+                max_features=1.0,
+                max_leaf_nodes=None,
+                criterion="absolute_error",
+                max_samples=0.5,
+                bootstrap=True,
                 random_state=42,
                 n_jobs=-1
             ),
