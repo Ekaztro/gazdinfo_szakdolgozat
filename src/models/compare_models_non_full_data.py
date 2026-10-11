@@ -105,34 +105,11 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "Gradient Boosting": GradientBoostingRegressor(
-                random_state=42
-            ),
-
-            "Gradient Boosting - 1": GradientBoostingRegressor(
                 n_estimators=150,
-                learning_rate=0.05,
-                max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 2": GradientBoostingRegressor(
-                n_estimators=200,
-                learning_rate=0.04,
-                max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 3": GradientBoostingRegressor(
-                n_estimators=250,
-                learning_rate=0.03,
-                max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 4": GradientBoostingRegressor(
-                n_estimators=150,
-                learning_rate=0.05,
+                learning_rate=0.08,
                 max_depth=3,
+                subsample=1.0,
+                max_features=None,
                 random_state=42
             ),
 
@@ -140,87 +117,16 @@ def compare_models(df_data, dataset_name, output_dir):
             # XGBoost
             # -------------------------
 
-            "XGBoost": XGBRegressor(
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 1": XGBRegressor(
-                n_estimators=100,
-                learning_rate=0.05,
-                max_depth=3,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 2": XGBRegressor(
-                n_estimators=200,
-                learning_rate=0.05,
-                max_depth=3,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 3": XGBRegressor(
-                n_estimators=300,
-                learning_rate=0.03,
-                max_depth=3,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 4": XGBRegressor(
-                n_estimators=400,
+             "XGBoost": XGBRegressor(
+                n_estimators=1800,
                 learning_rate=0.02,
                 max_depth=3,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 5": XGBRegressor(
-                n_estimators=200,
-                learning_rate=0.05,
-                max_depth=2,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 6": XGBRegressor(
-                n_estimators=300,
-                learning_rate=0.03,
-                max_depth=4,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 7": XGBRegressor(
-                n_estimators=150,
-                learning_rate=0.05,
-                max_depth=3,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 8": XGBRegressor(
-                n_estimators=250,
-                learning_rate=0.04,
-                max_depth=3,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 9": XGBRegressor(
-                n_estimators=200,
-                learning_rate=0.04,
-                max_depth=3,
-                random_state=42,
-                n_jobs=-1
-            ),
-
-            "XGBoost - 10": XGBRegressor(
-                n_estimators=250,
-                learning_rate=0.03,
-                max_depth=4,
+                min_child_weight=1,
+                subsample=1.0,
+                colsample_bytree=0.7,
+                reg_lambda=1.45,
+                reg_alpha=0.0,
+                gamma=0.0,
                 random_state=42,
                 n_jobs=-1
             ),
@@ -230,68 +136,8 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "LightGBM": LGBMRegressor(
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 1": LGBMRegressor(
                 n_estimators=100,
                 learning_rate=0.05,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 2": LGBMRegressor(
-                n_estimators=200,
-                learning_rate=0.05,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 3": LGBMRegressor(
-                n_estimators=200,
-                learning_rate=0.03,
-                num_leaves=31,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 4": LGBMRegressor(
-                n_estimators=300,
-                learning_rate=0.03,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 5": LGBMRegressor(
-                n_estimators=150,
-                learning_rate=0.05,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 6": LGBMRegressor(
-                n_estimators=100,
-                learning_rate=0.03,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 7": LGBMRegressor(
-                n_estimators=150,
-                learning_rate=0.04,
                 num_leaves=15,
                 random_state=42,
                 n_jobs=-1,
@@ -303,26 +149,8 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "Hist Gradient Boosting": HistGradientBoostingRegressor(
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 1": HistGradientBoostingRegressor(
                 max_iter=100,
                 learning_rate=0.05,
-                max_leaf_nodes=15,
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 2": HistGradientBoostingRegressor(
-                max_iter=150,
-                learning_rate=0.05,
-                max_leaf_nodes=15,
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 3": HistGradientBoostingRegressor(
-                max_iter=100,
-                learning_rate=0.04,
                 max_leaf_nodes=15,
                 random_state=42
             ),
@@ -386,55 +214,9 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "Gradient Boosting": GradientBoostingRegressor(
-                random_state=42
-            ),
-
-            "Gradient Boosting - 1": GradientBoostingRegressor(
                 n_estimators=100,
                 learning_rate=0.05,
                 max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 2": GradientBoostingRegressor(
-                n_estimators=150,
-                learning_rate=0.05,
-                max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 3": GradientBoostingRegressor(
-                n_estimators=200,
-                learning_rate=0.05,
-                max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 4": GradientBoostingRegressor(
-                n_estimators=150,
-                learning_rate=0.04,
-                max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 5": GradientBoostingRegressor(
-                n_estimators=200,
-                learning_rate=0.04,
-                max_depth=2,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 6": GradientBoostingRegressor(
-                n_estimators=100,
-                learning_rate=0.05,
-                max_depth=3,
-                random_state=42
-            ),
-
-            "Gradient Boosting - 7": GradientBoostingRegressor(
-                n_estimators=150,
-                learning_rate=0.05,
-                max_depth=3,
                 random_state=42
             ),
 
@@ -452,57 +234,6 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "LightGBM": LGBMRegressor(
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 1": LGBMRegressor(
-                n_estimators=100,
-                learning_rate=0.05,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 2": LGBMRegressor(
-                n_estimators=200,
-                learning_rate=0.05,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 3": LGBMRegressor(
-                n_estimators=200,
-                learning_rate=0.03,
-                num_leaves=31,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 4": LGBMRegressor(
-                n_estimators=300,
-                learning_rate=0.03,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 5": LGBMRegressor(
-                n_estimators=150,
-                learning_rate=0.05,
-                num_leaves=15,
-                random_state=42,
-                n_jobs=-1,
-                verbosity=-1
-            ),
-
-            "LightGBM - 6": LGBMRegressor(
                 n_estimators=100,
                 learning_rate=0.04,
                 num_leaves=15,
@@ -516,104 +247,20 @@ def compare_models(df_data, dataset_name, output_dir):
             # -------------------------
 
             "Hist Gradient Boosting": HistGradientBoostingRegressor(
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 1": HistGradientBoostingRegressor(
                 max_iter=100,
-                learning_rate=0.05,
-                max_leaf_nodes=15,
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 2": HistGradientBoostingRegressor(
-                max_iter=150,
-                learning_rate=0.05,
-                max_leaf_nodes=15,
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 3": HistGradientBoostingRegressor(
-                max_iter=100,
-                learning_rate=0.03,
-                max_leaf_nodes=31,
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 4": HistGradientBoostingRegressor(
-                max_iter=100,
-                learning_rate=0.05,
-                max_leaf_nodes=10,
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 5": HistGradientBoostingRegressor(
-                max_iter=150,
-                learning_rate=0.03,
-                max_leaf_nodes=31,
-                random_state=42
-            ),
-
-            "Hist Gradient Boosting - 6": HistGradientBoostingRegressor(
-                max_iter=200,
                 learning_rate=0.03,
                 max_leaf_nodes=31,
                 random_state=42
             ),
 
             # -------------------------
-            # AdaBoost
+            # AdaBoost - best MID
             # -------------------------
 
             "AdaBoost": AdaBoostRegressor(
-                random_state=42
-            ),
-
-            "AdaBoost - 1": AdaBoostRegressor(
                 n_estimators=50,
-                learning_rate=0.05,
-                random_state=42
-            ),
-
-            "AdaBoost - 2": AdaBoostRegressor(
-                n_estimators=100,
-                learning_rate=0.05,
-                random_state=42
-            ),
-
-            "AdaBoost - 3": AdaBoostRegressor(
-                n_estimators=150,
-                learning_rate=0.05,
-                random_state=42
-            ),
-
-            "AdaBoost - 4": AdaBoostRegressor(
-                n_estimators=100,
-                learning_rate=0.03,
-                random_state=42
-            ),
-
-            "AdaBoost - 5": AdaBoostRegressor(
-                n_estimators=100,
-                learning_rate=0.1,
-                random_state=42
-            ),
-
-            "AdaBoost - 6": AdaBoostRegressor(
-                n_estimators=75,
-                learning_rate=0.05,
-                random_state=42
-            ),
-
-            "AdaBoost - 7": AdaBoostRegressor(
-                n_estimators=125,
-                learning_rate=0.05,
-                random_state=42
-            ),
-
-            "AdaBoost - 8": AdaBoostRegressor(
-                n_estimators=100,
-                learning_rate=0.04,
+                learning_rate=0.0125,
+                loss="linear",
                 random_state=42
             )
 
