@@ -13,8 +13,11 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 # Fájlok
 # -------------------------
 
-input_path = BASE_DIR / "data" / "raw" / "products_4_30.csv"
-output_path = BASE_DIR / "data" / "processed" / "cleaned_products.csv"
+#input_path = BASE_DIR / "data" / "raw" / "products_4_30.csv"
+#output_path = BASE_DIR / "data" / "processed" / "cleaned_products.csv"
+
+input_path = BASE_DIR / "data" / "raw" / "products_live.csv"
+output_path = BASE_DIR / "data" / "processed" / "cleaned_products_live.csv"
 
 # -------------------------
 # CSV betöltés

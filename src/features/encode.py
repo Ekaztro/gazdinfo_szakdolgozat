@@ -1,7 +1,6 @@
 import pandas as pd
 from pathlib import Path
 from sklearn.preprocessing import MultiLabelBinarizer
-from sklearn.feature_extraction.text import TfidfVectorizer
 import re
 import ast
 

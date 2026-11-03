@@ -17,7 +17,21 @@
             </Attribute>
           </value>
         </entry>
+        <entry key="\data\processed\cleaned_products_live.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
         <entry key="\data\raw\products_4_30.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\data\raw\products_live.csv">
           <value>
             <Attribute>
               <option name="separator" value="," />

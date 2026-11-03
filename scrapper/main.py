@@ -132,7 +132,7 @@ def save_to_csv(products):
     """
     df = pd.DataFrame(products)
 
-    output_path = BASE_DIR / "data" / "raw" / "products.csv"
+    output_path = BASE_DIR / "data" / "raw" / "products_live.csv"
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     df.to_csv(output_path, index=False)
